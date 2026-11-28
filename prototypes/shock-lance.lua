@@ -167,9 +167,13 @@ fx_sprite("wp-shock-bolt-core", "bolt-core.png", 256, 64, 0.5, "additive")      
 fx_sprite("wp-shock-bolt-glow", "bolt-glow.png", 256, 128, 0.5, "additive")        -- soft purple halo
 fx_sprite("wp-supernova-volume", "supernova-volume.png", 256, 256, 0.5, "normal")    -- radius 2 tiles
 fx_sprite("wp-supernova-haze", "supernova-haze.png", 256, 256, 0.5, "additive")       -- radius 2 tiles
-fx_sprite("wp-shock-crater", "crater.png", 256, 256, 1, "normal")                     -- radius ~3.4 tiles
-fx_sprite("wp-shock-crater-bloom", "crater-bloom.png", 384, 384, 1, "additive")       -- bigger canvas for the bloom
-fx_sprite("wp-shock-crater-glow", "crater-glow.png", 256, 256, 1, "additive")
+-- Craters: the same three variants as WePlay: Thumper (13 x 13 tiles, lit from the top-left,
+-- so they're never rotated), each with a matching neon glow and bloom traced from its cracks.
+for v = 1, 3 do
+  fx_sprite("wp-shock-crater-" .. v, "crater-" .. v .. ".png", 832, 832, 0.5, "normal")              -- 13 tiles
+  fx_sprite("wp-shock-crater-glow-" .. v, "crater-glow-" .. v .. ".png", 416, 416, 1, "additive")    -- 13 tiles
+  fx_sprite("wp-shock-crater-bloom-" .. v, "crater-bloom-" .. v .. ".png", 512, 512, 1, "additive")  -- 16 tiles, room for the spread
+end
 
 data:extend(prototypes)
 

@@ -1,4 +1,11 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.3.2
+Date: 2026-11-28
+  Graphics:
+    - New shock combo craters to match WePlay: Thumper: a dug-out pit with a rim of loose dirt and long branching cracks, in three variants.
+    - The neon purple bloom and glow now run through the crater's cracks and pit, fading the same way as before: a big bloom for a couple of seconds, then a quieter glow that cools over 8 seconds.
+    - Craters now draw on the ground-patch layers, under buildings and biters.
+---------------------------------------------------------------------------------------------------
 Version: 0.3.1
 Date: 2026-11-16
   Graphics:

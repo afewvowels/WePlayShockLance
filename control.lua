@@ -295,7 +295,7 @@ local CRATER_GLOW = 8 * 60        -- ticks for the quieter crack glow to cool
 local SHELL_SPRITE_RADIUS = 3.2   -- ring radius of the shell/equator sprites at scale 1
 local HAZE_SPRITE_RADIUS = 2
 local VOLUME_SPRITE_RADIUS = 2
-local CRATER_SCALE = 1.3
+local CRATER_SCALE = 1.0          -- the 13-tile crater sprite at a 7-tile blast; cracks reach about 6 tiles
 
 local function ease_out(x)
   x = math.max(0, math.min(1, x))
@@ -339,28 +339,40 @@ local function draw_fx(sprite, surface, position, layer)
   })
 end
 
+-- Draw with the first render layer that works (ground-patch layers sit under buildings
+-- and biters, like Thumper's craters), and remember it.
+local CRATER_LAYERS = { "ground-patch-higher2", "ground-patch-higher", "ground-patch", "decals", "lower-object" }
+local crater_layer
+local function draw_on_ground(args)
+  if crater_layer then
+    args.render_layer = crater_layer
+    return rendering.draw_sprite(args)
+  end
+  for _, layer in pairs(CRATER_LAYERS) do
+    args.render_layer = layer
+    local ok, object = pcall(rendering.draw_sprite, args)
+    if ok and object then
+      crater_layer = layer
+      return object
+    end
+  end
+end
+
 local function draw_crater(surface, position, size)
-  local orientation = math.random()
+  local variant = math.random(3)
   local scale = CRATER_SCALE * size
   local function decal(sprite)
-    local ok, object = pcall(rendering.draw_sprite, {
-      sprite = sprite, target = position, surface = surface, render_layer = "decals",
-      orientation = orientation, x_scale = scale, y_scale = scale,
-    })
-    if ok then return object end
-    return rendering.draw_sprite({
-      sprite = sprite, target = position, surface = surface, render_layer = "lower-object",
-      orientation = orientation, x_scale = scale, y_scale = scale,
-    })
+    -- Not rotated: the crater's shading is baked with light from the top-left.
+    return draw_on_ground({ sprite = sprite, target = position, surface = surface, x_scale = scale, y_scale = scale })
   end
   table.insert(storage.craters, {
-    crater = decal("wp-shock-crater"),
-    glow = decal("wp-shock-crater-glow"),
-    bloom = decal("wp-shock-crater-bloom"),
+    crater = decal("wp-shock-crater-" .. variant),
+    glow = decal("wp-shock-crater-glow-" .. variant),
+    bloom = decal("wp-shock-crater-bloom-" .. variant),
     -- The bloom sprite doubles as a real light, so the crater lights up the ground at night.
     light = rendering.draw_light({
-      sprite = "wp-shock-crater-bloom", target = position, surface = surface,
-      orientation = orientation, scale = scale, intensity = 1,
+      sprite = "wp-shock-crater-bloom-" .. variant, target = position, surface = surface,
+      scale = scale, intensity = 1,
     }),
     born = game.tick,
   })
